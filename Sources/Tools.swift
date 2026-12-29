@@ -31,28 +31,29 @@ enum Tools {
         } catch { print("Could not read the chats: \(error)"); return 1 }
     }
 
-    // Made-up chats, so the pictures can be shown to anyone.
+    // Made-up folders and chats, so the pictures can be shown to anyone. A lot of them: that is who this app is for.
     private static func sampleFolders() -> [Folder] {
         let now = Date().timeIntervalSince1970 * 1000
-        let samples: [(String, [(title: String, minutes: Double, isNew: Bool, isPinned: Bool)])] = [
-            ("webshop", [("Fix the checkout button on phones", 2, true, false), ("Speed up the product page", 14, false, false),
-                         ("Black Friday launch plan", 55, true, true), ("Add gift cards", 190, false, false), ("Why did signups drop on Tuesday?", 420, false, false),
-                         ("Move images to the new storage", 1500, false, false), ("Write tests for refunds", 2900, false, false), ("Shipping prices for Canada", 4400, false, false)]),
-            ("webshop-api", [("Rate limits for the public API", 8, true, false), ("Clean up old webhooks", 75, false, false), ("Upgrade the database", 1600, false, false)]),
-            ("webshop-docs", [("Rewrite the getting started guide", 240, false, false), ("Check for broken links", 3100, false, false)]),
-            ("mobile-app", [("Dark mode for settings", 21, true, false), ("Crash when opening a photo", 130, false, false), ("Release notes for 2.4", 1700, false, false)]),
-            ("garden-planner", [("Watering reminders", 65, false, false), ("Import the plant list", 1900, false, false)]),
-            ("budget-tracker", [("Monthly report by category", 95, true, false), ("Read bank CSV files", 2100, false, false)]),
-            ("photo-sorter", [("Find duplicate photos", 300, false, false)]),
-            ("home-server", [("Nightly backups", 700, false, false), ("Update everything safely", 5200, false, false)]),
-            ("recipe-site", [("Print view for recipes", 1300, false, false)]),
-            ("portfolio", [("New landing page", 2600, false, false)]),
-            ("band-website", [("Tour dates page", 4000, false, false)]),
+        let counts: KeyValuePairs = [
+            "webshop": 64, "mobile-app": 47, "webshop-api": 33, "analytics": 21, "client-portal": 38, "budget-tracker": 12, "webshop-admin": 26,
+            "email-templates": 9, "home-server": 14, "design-system": 29, "photo-sorter": 7, "booking-site": 31, "webshop-docs": 11, "data-pipeline": 18,
+            "garden-planner": 6, "chat-widget": 23, "band-website": 5, "internal-tools": 42, "recipe-site": 8, "landing-pages": 19, "billing": 27,
+            "browser-extension": 13, "portfolio": 4, "support-bot": 22, "game-prototype": 10, "infrastructure": 35, "newsletter": 7, "course-notes": 3,
+            "inventory": 16, "job-board": 12, "playground": 9, "old-website": 5,
         ]
-        return FolderList.build(from: samples.enumerated().flatMap { index, sample in
-            sample.1.map { chat in
-                Chat(id: sample.0 + chat.title, title: chat.title, folderPath: "/Users/sam/" + sample.0, lastActivity: now - chat.minutes * 60_000,
-                     lastOpened: now - Double(index) * 60_000, hasNews: chat.isNew, pinned: chat.isPinned, scheduled: false)
+        let titles = [
+            "Fix the checkout button on phones", "Speed up the product page", "Black Friday launch plan", "Watch the new release", "Add gift cards",
+            "Why did signups drop on Tuesday?", "Move images to the new storage", "Write tests for refunds", "Shipping prices for Canada",
+            "Clean up old discount codes", "Search shows sold out items", "Upgrade the database", "Dark mode for settings", "Nightly backups",
+            "Emails land in spam", "Check for broken links", "Rewrite the getting started guide", "Rate limits for the public API",
+        ]
+        let new: Set = [0, 3, 4, 8, 11]
+        return FolderList.build(from: counts.enumerated().flatMap { index, folder in
+            (0..<folder.value).map { number in
+                let title = titles[(number + index * 5) % titles.count]
+                let minutes = Double(index * 9 + 2) + pow(Double(number), 2) * 13
+                return Chat(id: "\(folder.key) \(number)", title: title, folderPath: "/Users/sam/" + folder.key, lastActivity: now - minutes * 60_000,
+                            lastOpened: now - Double(index + number * 100) * 60_000, hasNews: new.contains(number), pinned: index == 0 && number == 2, scheduled: false)
             }
         })
     }
@@ -75,8 +76,10 @@ enum Tools {
                 view.cacheDisplay(in: view.bounds, to: image)
                 try image.representation(using: .png, properties: [:])?.write(to: directory.appendingPathComponent(name + ".png"))
             }
+            print("\(folders.count) folders, \(folders.reduce(0) { $0 + $1.count }) chats")
             for dark in [false, true] {
                 let look = dark ? "-dark" : "-light"
+                try picture("folders" + look, dark: dark) { _ in }
                 try picture("search" + look, dark: dark) { $0.state.type("web") }
                 try picture("chats" + look, dark: dark) { $0.state.type("webshop"); $0.state.enterFolder(); $0.state.move(2) }
             }

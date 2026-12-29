@@ -25,6 +25,7 @@ final class SearchController: NSObject, NSWindowDelegate {
     let model = SearchModel()
     let field = NSTextField()
     let panel: SearchPanel
+    var opensAtPointer = true // off: in the middle of Claude's window
     private let loading = DispatchQueue(label: "local.kai.foldersearch.loading", qos: .userInitiated)
     private var stores: [URL: ChatStore] = [:] // used on `loading` only
     private var isLoading = false
@@ -143,6 +144,10 @@ final class SearchController: NSObject, NSWindowDelegate {
 
     private func frame(over claude: NSRunningApplication?) -> NSRect {
         let size = SearchView.size
+        let pointer = NSEvent.mouseLocation
+        if opensAtPointer, let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }) {
+            return Self.place(size, at: pointer, on: screen.visibleFrame)
+        }
         let window = claude.flatMap { Self.windowFrame(of: $0.processIdentifier) }
         let screen = window.flatMap { window in
             NSScreen.screens.max { $0.frame.intersection(window).size.area < $1.frame.intersection(window).size.area }
@@ -150,13 +155,22 @@ final class SearchController: NSObject, NSWindowDelegate {
         return Self.place(size, over: window ?? screen.visibleFrame, on: screen.visibleFrame)
     }
 
+    // The pointer lands on the search bar, just above the first folder. Near an edge the window moves in to fit.
+    static func place(_ size: CGSize, at pointer: NSPoint, on screen: NSRect) -> NSRect {
+        fit(size, x: pointer.x - 140, y: pointer.y + 29 - size.height, on: screen)
+    }
+
     // Centered in the app, about an inch above the box where you type, and always fully on the screen.
     // macOS doesn't tell where that box is, so its height is a typical one.
     static func place(_ size: CGSize, over window: NSRect, on screen: NSRect) -> NSRect {
         let textBox: CGFloat = 120, inch: CGFloat = 100
         let gap = min(textBox + inch, max(0, window.height - size.height))
-        let x = min(max(window.midX - size.width / 2, screen.minX), screen.maxX - size.width)
-        let y = min(max(window.minY + gap, screen.minY), screen.maxY - size.height)
+        return fit(size, x: window.midX - size.width / 2, y: window.minY + gap, on: screen)
+    }
+
+    private static func fit(_ size: CGSize, x: CGFloat, y: CGFloat, on screen: NSRect) -> NSRect {
+        let x = min(max(x, screen.minX), screen.maxX - size.width)
+        let y = min(max(y, screen.minY), screen.maxY - size.height)
         return NSRect(x: x.rounded(), y: y.rounded(), width: size.width, height: size.height)
     }
 

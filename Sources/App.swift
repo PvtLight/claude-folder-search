@@ -7,11 +7,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var hotKey = HotKey(keyCode: kVK_ANSI_S, modifiers: cmdKey) { [weak self] in self?.search.toggle() }
     private static let opensTopChatKey = "opensTopChat"
     private let topChatSwitch = NSMenuItem(title: "Clicking a Folder Opens Its Top Chat", action: #selector(switchTopChat), keyEquivalent: "")
+    private static let opensAtPointerKey = "opensAtPointer"
+    private let pointerSwitch = NSMenuItem(title: "Open at the Mouse Pointer", action: #selector(switchPointer), keyEquivalent: "")
     private let shortcutLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private var statusItem: NSStatusItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         search.model.opensTopChat = UserDefaults.standard.object(forKey: Self.opensTopChatKey) as? Bool ?? true
+        search.opensAtPointer = UserDefaults.standard.object(forKey: Self.opensAtPointerKey) as? Bool ?? true
         addMenuBarItem()
         NSApp.mainMenu = Self.editMenu()
         let center = NSWorkspace.shared.notificationCenter
@@ -58,6 +61,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         topChatSwitch.target = self
         menu.addItem(topChatSwitch)
+        pointerSwitch.target = self
+        menu.addItem(pointerSwitch)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Claude Folder Search", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
         item.menu = menu
@@ -66,12 +71,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         topChatSwitch.state = search.model.opensTopChat ? .on : .off
+        pointerSwitch.state = search.opensAtPointer ? .on : .off
         shortcutLine.title = hotKey.isTaken ? "Command-S is used by another app" : "In Claude: Command-S"
     }
 
     @objc private func switchTopChat() {
         search.model.opensTopChat.toggle()
         UserDefaults.standard.set(search.model.opensTopChat, forKey: Self.opensTopChatKey)
+    }
+
+    @objc private func switchPointer() {
+        search.opensAtPointer.toggle()
+        UserDefaults.standard.set(search.opensAtPointer, forKey: Self.opensAtPointerKey)
     }
 
     @objc private func openSearch() { search.show() }

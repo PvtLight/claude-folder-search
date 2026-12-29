@@ -228,6 +228,15 @@ enum SelfTest {
         check(screen.contains(corner), "always fully on the screen")
         let left = NSRect(x: -5120, y: 200, width: 5120, height: 1440)
         check(left.contains(SearchController.place(size, over: NSRect(x: -3000, y: 300, width: 1800, height: 1200), on: left)), "on a second display")
+
+        equal(SearchController.place(size, at: NSPoint(x: 400, y: 800), on: screen), NSRect(x: 260, y: 329, width: 800, height: 500), "the pointer lands on the search bar")
+        for (display, name) in [(screen, "main display"), (left, "second display")] {
+            for x in [display.minX, display.midX, display.maxX] {
+                for y in [display.minY, display.midY, display.maxY] {
+                    check(display.contains(SearchController.place(size, at: NSPoint(x: x, y: y), on: display)), "fully visible with the pointer at \(x), \(y) on the \(name)")
+                }
+            }
+        }
     }
 
     // An unlikely shortcut, so a real one is never taken away while this runs.

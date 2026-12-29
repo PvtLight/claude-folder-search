@@ -1,15 +1,26 @@
 # Claude Folder Search
 
-**Press ⌘S in the Claude desktop app, type a few letters of a project folder, and jump straight to its chats.**
+**For people with tons of project folders and tons of open chats in the Claude desktop app.** Press ⌘S, type a few letters of a folder, and you're in its latest chat. No more scrolling.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/search-dark.png">
-  <img src="docs/search-light.png" width="800" alt="The search window. Typing “web” leaves four folders on the left and shows the open chats of the first one on the right.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/folders-dark.png">
+  <img src="docs/folders-light.png" width="800" alt="The search window with a long list of project folders on the left, many with dozens of open chats, and the chats of the first folder on the right.">
 </picture>
+
+*32 folders and 626 open chats (made-up ones), all a few letters away.*
 
 ## Why
 
-If you use Claude Code across many projects, the sidebar fills up with chats. You rarely remember what a chat was called, but you always know which project it was in. Claude's own ⌘K looks for chats. This looks for the **folder**, then takes you to its chats.
+I have hundreds of Claude Code chats open at any time. I declutter constantly, but a lot of them have to stay open, because they're watching what they changed in production. Scrolling from the bottom of my sidebar to the top sometimes took me 7 seconds.
+
+There are too many chats to remember their names, but I know which **folder** I want. Claude's own ⌘K looks for chats. This looks for the folder.
+
+Type "web", and 32 folders become 6:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/search-dark.png">
+  <img src="docs/search-light.png" width="800" alt="Typing “web” leaves six folders on the left and shows the open chats of the first one on the right.">
+</picture>
 
 It's a small, native Mac app that sits in the menu bar.
 
@@ -17,7 +28,7 @@ It's a small, native Mac app that sits in the menu bar.
 
 | Do this | What happens |
 |---|---|
-| **⌘S** in Claude | The search opens. The folder you were in last is on top. |
+| **⌘S** in Claude | The search opens at your mouse pointer. The folder you were in last is on top. |
 | Type a few letters | Only the matching folders stay. |
 | **Return**, or click a folder | Opens the folder's top chat: the one with the latest activity. |
 | Rest the mouse on a folder | Shows its open chats. Click any of them. |
@@ -31,7 +42,7 @@ A blue dot marks a chat with something new since you opened it. If no folder has
   <img src="docs/chats-light.png" width="800" alt="Inside a folder: its open chats, newest first, with the third one highlighted.">
 </picture>
 
-Prefer a folder to only show its chats? Switch off **Clicking a Folder Opens Its Top Chat** under the folder icon in the menu bar. You can quit the app there too.
+Prefer a folder to only show its chats? Switch off **Clicking a Folder Opens Its Top Chat** under the folder icon in the menu bar. Switch off **Open at the Mouse Pointer** there to always open it in the middle of Claude instead. You can quit the app there too.
 
 ## Install
 

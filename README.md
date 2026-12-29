@@ -55,7 +55,7 @@ cd claude-folder-search
 open "build/Claude Folder Search.app"
 ```
 
-It doesn't start by itself after a restart. To change that, add it in System Settings → General → Login Items.
+To have it start with your Mac, switch on **Start at Login** under the folder icon in the menu bar.
 
 ## Privacy
 

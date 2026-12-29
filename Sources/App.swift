@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static let bundleIdentifier = "local.kai.foldersearch"
@@ -9,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let topChatSwitch = NSMenuItem(title: "Clicking a Folder Opens Its Top Chat", action: #selector(switchTopChat), keyEquivalent: "")
     private static let opensAtPointerKey = "opensAtPointer"
     private let pointerSwitch = NSMenuItem(title: "Open at the Mouse Pointer", action: #selector(switchPointer), keyEquivalent: "")
+    private let loginSwitch = NSMenuItem(title: "Start at Login", action: #selector(switchLogin), keyEquivalent: "")
     private let shortcutLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private var statusItem: NSStatusItem?
 
@@ -63,6 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(topChatSwitch)
         pointerSwitch.target = self
         menu.addItem(pointerSwitch)
+        loginSwitch.target = self
+        menu.addItem(loginSwitch)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Claude Folder Search", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
         item.menu = menu
@@ -72,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         topChatSwitch.state = search.model.opensTopChat ? .on : .off
         pointerSwitch.state = search.opensAtPointer ? .on : .off
+        loginSwitch.state = LoginItem.isOn ? .on : .off
         shortcutLine.title = hotKey.isTaken ? "Command-S is used by another app" : "In Claude: Command-S"
     }
 
@@ -83,6 +88,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func switchPointer() {
         search.opensAtPointer.toggle()
         UserDefaults.standard.set(search.opensAtPointer, forKey: Self.opensAtPointerKey)
+    }
+
+    @objc private func switchLogin() {
+        do { try LoginItem.set(!LoginItem.isOn) } catch { log.error("could not change starting at login: \(error.localizedDescription, privacy: .public)") }
+        if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
     }
 
     @objc private func openSearch() { search.show() }

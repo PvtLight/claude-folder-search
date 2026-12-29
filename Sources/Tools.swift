@@ -22,7 +22,7 @@ enum Tools {
                 "byChatTitle": results.byChatTitle,
                 "folders": results.rows.map { row in
                     ["name": row.folder.name, "path": row.folder.path, "count": row.folder.count, "chats": row.chats.map {
-                        ["id": $0.id, "title": $0.title, "new": $0.hasNews, "scheduled": $0.scheduled, "last": $0.lastActivity] as [String: Any]
+                        ["id": $0.id, "title": $0.title, "new": $0.hasNews, "pinned": $0.pinned, "scheduled": $0.scheduled, "last": $0.lastActivity] as [String: Any]
                     }] as [String: Any]
                 },
             ]

@@ -38,7 +38,7 @@ It's a small, native Mac app that sits in the menu bar.
 |---|---|
 | **⌘S** in Claude | The search opens at your mouse pointer. The folder you were in last is on top. |
 | Type a few letters | Only the matching folders stay. |
-| **Return**, or click a folder | Opens the folder's top chat: the one with the latest activity. |
+| **Return**, or click a folder | Opens the folder's top chat: the one with the latest activity. Pinned chats are skipped, because Claude keeps those in its own Pinned section. |
 | Rest the mouse on a folder | Shows its open chats. Click any of them. |
 | **→** | Goes into the folder, so you can pick a chat with the arrow keys or type to narrow them. |
 | **Esc** | Closes the search. |

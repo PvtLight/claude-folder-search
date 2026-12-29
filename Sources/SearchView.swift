@@ -103,6 +103,7 @@ struct SearchView: View {
 
     private var chatList: some View {
         let chats = model.state.chats
+        let firstPinned = chats.first { $0.place == 1 }?.id
         let firstScheduled = chats.first(where: \.scheduled)?.id
         let next = model.opensTopChat && !model.state.isInsideFolder ? chats.first?.id : nil
         return ScrollViewReader { proxy in
@@ -111,6 +112,7 @@ struct SearchView: View {
                     if chats.isEmpty { caption("No chat here matches “\(model.state.query)”.") }
                     ForEach(chats) { chat in
                         VStack(alignment: .leading, spacing: 2) {
+                            if chat.id == firstPinned { caption("Pinned") }
                             if chat.id == firstScheduled { caption("Scheduled runs") }
                             ChatRow(chat: chat, isSelected: chat.id == model.state.chatID, isNext: chat.id == next, now: model.now) { model.open(chat) }
                         }

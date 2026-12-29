@@ -11,12 +11,16 @@ struct Chat: Equatable, Identifiable {
     let hasNews: Bool // something finished since it was last opened
     let pinned: Bool
     let scheduled: Bool // a run of a scheduled task
+
+    // Claude shows a pinned chat in its Pinned section, away from the folder. So it is never the folder's top chat
+    // while there is another one.
+    var place: Int { scheduled ? 2 : pinned ? 1 : 0 }
 }
 
 struct Folder: Equatable, Identifiable {
     let path: String
     let name: String
-    let chats: [Chat] // newest first, scheduled runs last
+    let chats: [Chat] // newest first, then the pinned ones, then scheduled runs
     let count: Int // without scheduled runs
     let lastOpened: Double
     var id: String { path }
@@ -68,7 +72,7 @@ enum FolderList {
                 name += " (" + ((path as NSString).deletingLastPathComponent as NSString).lastPathComponent + ")"
             }
             let sorted = chats.sorted {
-                $0.scheduled != $1.scheduled ? !$0.scheduled
+                $0.place != $1.place ? $0.place < $1.place
                     : $0.lastActivity != $1.lastActivity ? $0.lastActivity > $1.lastActivity : $0.id < $1.id
             }
             return Folder(path: path, name: name, chats: sorted, count: sorted.filter { !$0.scheduled }.count,

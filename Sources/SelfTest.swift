@@ -35,8 +35,8 @@ enum SelfTest {
     // MARK: Made-up chats
 
     private static func chat(_ id: String, _ folder: String, title: String = "Chat", active: Double = 0, opened: Double = 0,
-                             scheduled: Bool = false) -> Chat {
-        Chat(id: id, title: title, folderPath: folder, lastActivity: active, lastOpened: opened, hasNews: false, pinned: false, scheduled: scheduled)
+                             pinned: Bool = false, scheduled: Bool = false) -> Chat {
+        Chat(id: id, title: title, folderPath: folder, lastActivity: active, lastOpened: opened, hasNews: false, pinned: pinned, scheduled: scheduled)
     }
 
     private static func parse(_ record: [String: Any]) -> ChatFile.Outcome {
@@ -92,6 +92,27 @@ enum SelfTest {
         equal(built[1].chats.map(\.id), ["b", "a", "c"], "newest first, scheduled runs last")
         equal(built[1].count, 2, "scheduled runs are not counted")
         equal(FolderList.build(from: []), [], "no chats")
+
+        let pins = FolderList.build(from: [
+            chat("watch", "/d/crm", title: "Night watch", active: 99, opened: 50, pinned: true), chat("old", "/d/crm", title: "Old fix", active: 1),
+            chat("new", "/d/crm", title: "New fix", active: 5), chat("plan", "/d/crm", title: "Plan", active: 70, pinned: true),
+            chat("run", "/d/crm", active: 80, pinned: true, scheduled: true), chat("only", "/d/sunz", active: 3, opened: 9, pinned: true),
+        ])
+        equal(pins[0].chats.map(\.id), ["new", "old", "watch", "plan", "run"], "pinned chats come after the others, scheduled runs last")
+        equal(pins[0].count, 4, "pinned chats are counted")
+        equal(pins.map(\.name), ["crm", "sunz"], "a folder last used through a pinned chat is still on top")
+        var opened: [String] = []
+        let model = SearchModel()
+        model.open = { opened.append($0.id) }
+        model.state.load(pins)
+        model.chooseFolder("/d/crm")
+        equal(opened, ["new"], "a folder never opens its pinned chat, even the newest and last used one")
+        model.chooseFolder("/d/sunz")
+        equal(opened.last, "only", "unless it has no other")
+        model.state.enterFolder("/d/crm")
+        equal(model.state.chosenChat?.id, "new", "inside the folder the highlight starts on a chat that isn't pinned")
+        model.state.type("watch")
+        equal(model.state.chosenChat?.id, "watch", "a pinned chat is still found by its title")
     }
 
     private static func matching() {

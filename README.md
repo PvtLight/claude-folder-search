@@ -15,6 +15,14 @@ I have hundreds of Claude Code chats open at any time. I declutter constantly, b
 
 There are too many chats to remember their names, but I know which **folder** I want. Claude's own ⌘K looks for chats. This looks for the folder.
 
+### No more folding and unfolding
+
+The folder dropdowns in the sidebar don't fix this. Leave them open and there's a lot to scroll through, even with some of them closed. Collapse them all and you have to open one again to get to a chat. So you keep going back and forth between collapse all and expand all.
+
+Here, every folder is always one line. Press ⌘S wherever you are in the app and you get the collapsed view right away, with the chats of the folder you're on next to it. Your sidebar stays exactly how you left it.
+
+### Type a few letters
+
 Type "web", and 32 folders become 6:
 
 <picture>
